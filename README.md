@@ -1,0 +1,1 @@
+This is a final assignment for rust course. It is a basic adventure game made with rust.
