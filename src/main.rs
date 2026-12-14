@@ -8,19 +8,61 @@ use game::Game;
 use world::Room;
 use world::World;
 
+use crate::combat::Enemy;
 use crate::player::Player;
-
+// Ohjelman käynnistys
 fn main() {
-    // Ohjelman käynnistys
+    //create player
+    let player1 = Player::new_player("player");
 
+    //create enemies
+    let goblin = Enemy::new_enemy("goblin", 25, 5);
+    let orc = Enemy::new_enemy("orc", 45, 10);
+    let skeleton_warrior = Enemy::new_enemy("skeleton warrior", 40, 8);
+    let cave_troll = Enemy::new_enemy("cave troll", 70, 12);
+    let dark_knight = Enemy::new_enemy("dark knight", 100, 15);
+
+    //create rooms
+    let lobby = Room::new_room("lobby", "This is the start.", None);
+    let hallway = Room::new_room("hallway", "Hallway with many exits.", Some(goblin));
+    let library = Room::new_room("library", "There's some books in here", Some(orc));
+    let prison = Room::new_room(
+        "prison",
+        "Someone or something is locked up in here.",
+        Some(skeleton_warrior),
+    );
+    let crystal_cave = Room::new_room(
+        "crystal cave",
+        "An damp cave with glowing crystals.",
+        Some(cave_troll),
+    );
+    let treasure_room = Room::new_room(
+        "treasure room",
+        "Someone is guarding the treasure.",
+        Some(dark_knight),
+    );
+
+    //create world
     let mut world1 = World::create_world();
-    let library = Room::new_room("library", "Theres some books in here");
-    world1.add_room(library);
-    let hallway = Room::new_room("hallway", "This leads some where");
+    world1.add_room(lobby);
     world1.add_room(hallway);
+    world1.add_room(library);
+    world1.add_room(prison);
+    world1.add_room(crystal_cave);
+    world1.add_room(treasure_room);
 
-    match world1.get_room("library") {
-        Some(room) => println!("Room {} was found", room.get_room_name()),
+    //add items to world rooms
+    match world1.get_room_mut("lobby") {
+        Some(room) => {
+            room.add_item("health potion");
+        }
+        None => println!("No room was found"),
+    }
+
+    match world1.get_room_mut("hallway") {
+        Some(room) => {
+            room.add_item("iron sword");
+        }
         None => println!("No room was found"),
     }
 
@@ -31,68 +73,38 @@ fn main() {
         }
         None => println!("No room was found"),
     }
-    println!("Room Library Contains:");
-    match world1.get_room("Library") {
+
+    match world1.get_room_mut("prison") {
         Some(room) => {
-            for i in room.get_items() {
-                println!("- {i}");
-            }
+            room.add_item("health potion");
         }
         None => println!("No room was found"),
     }
+
+    match world1.get_room_mut("crystal cave") {
+        Some(room) => {
+            room.add_item("health potion");
+        }
+        None => println!("No room was found"),
+    }
+
+    match world1.get_room_mut("treasure room") {
+        Some(room) => {
+            room.add_item("legendary treasure");
+        }
+        None => println!("No room was found"),
+    }
+
+    //connect rooms to each other
+    world1.connect_rooms("lobby", "hallway");
     world1.connect_rooms("hallway", "library");
+    world1.connect_rooms("hallway", "prison");
+    world1.connect_rooms("hallway", "crystal cave");
+    world1.connect_rooms("crystal cave", "treasure room");
 
-    match world1.get_room("library") {
-        Some(room) => println!("{:?}", room.get_exits()),
-        None => println!("No room was found"),
-    }
-
-    match world1.get_room("hallway") {
-        Some(room) => println!("{:?}", room.get_exits()),
-        None => println!("No room was found"),
-    }
-
-    let mut player1 = Player::new_player("player");
-
-    println!("current room: {}", player1.get_current_room());
-
-    player1.move_to_room("library");
-
-    println!("current room: {}", player1.get_current_room());
-
-    println!("Player health: {}", player1.player_health());
-
-    println!("inventory: {:?}", player1.get_inventory());
-    for item in player1.get_inventory() {
-        println!("- {item}");
-    }
-
-    println!("{}", player1.player_is_alive());
-
-    player1.player_takes_damage(100);
-
-    println!("{}", player1.player_is_alive());
-
-    player1.player_heals(95);
-
-    println!("{}", player1.player_is_alive());
-
-    println!("Player health: {}", player1.player_health());
-
-    let lobby = Room::new_room("lobby", "This is the start");
-    world1.add_room(lobby);
-    world1.connect_rooms("lobby", "library");
-
+    //create game
     let mut game1 = Game::new_game(player1, world1);
 
-    game1.print_game_status();
-
-    println!("Can move to room: {}", game1.can_move_to("dungeon"));
-
-    game1.move_player("hallway");
-    game1.move_player("lobby");
-    game1.move_player("library");
-    game1.move_player("lobby");
-
+    //run game loop
     game1.run();
 }

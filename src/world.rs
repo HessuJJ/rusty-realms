@@ -1,10 +1,12 @@
-use std::{collections::HashMap, ops::Index, vec};
+use crate::combat::Enemy;
+use std::{collections::HashMap, vec};
 
 pub struct Room {
     name: String,
     description: String,
     exits: Vec<String>,
     items: Vec<String>,
+    enemy: Option<Enemy>,
 }
 
 pub struct World {
@@ -12,12 +14,13 @@ pub struct World {
 }
 
 impl Room {
-    pub fn new_room(name: &str, description: &str) -> Self {
+    pub fn new_room(name: &str, description: &str, enemy: Option<Enemy>) -> Self {
         Self {
             name: String::from(name),
             description: String::from(description),
             exits: Vec::new(),
             items: Vec::new(),
+            enemy,
         }
     }
 
@@ -52,6 +55,12 @@ impl Room {
         } else {
             false
         }
+    }
+    pub fn get_enemy_mut(&mut self) -> Option<&mut Enemy> {
+        self.enemy.as_mut()
+    }
+    pub fn get_enemy(&self) -> Option<&Enemy> {
+        self.enemy.as_ref()
     }
 }
 impl World {

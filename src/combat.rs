@@ -1,3 +1,5 @@
+use crate::player::{self, Player};
+
 pub struct Enemy {
     name: String,
     health: u32,
@@ -28,9 +30,14 @@ impl Enemy {
     pub fn get_health(&self) -> u32 {
         self.health
     }
+
+    pub fn get_enemy_name(&self) -> &str {
+        &self.name
+    }
 }
 
-pub fn player_attack(enemy: &mut Enemy, damage: u32) {
+pub fn player_attack(enemy: &mut Enemy, player: &Player) {
+    let damage = player.get_attack_power();
     enemy.enemy_takes_damage(damage);
     if enemy.enemy_is_alive() {
         println!("Enemy takes {damage} points of damage!")
@@ -39,5 +46,22 @@ pub fn player_attack(enemy: &mut Enemy, damage: u32) {
             "Enemy takes {damage} points of damage and {} was defeated!",
             enemy.name
         );
+    }
+}
+
+pub fn enemy_attack(player: &mut Player, enemy: &Enemy) {
+    let damage = enemy.get_attack_power();
+    player.player_takes_damage(damage);
+    if player.player_is_alive() {
+        println!("Player takes {damage} points of damage!");
+    } else {
+        println!("Player takes {damage} points of damage and was defeated!");
+    }
+}
+
+pub fn start_combat(player: &mut Player, enemy: &mut Enemy) {
+    player_attack(enemy, player);
+    if enemy.enemy_is_alive() {
+        enemy_attack(player, enemy);
     }
 }
